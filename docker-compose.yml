@@ -1,0 +1,73 @@
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: mi-salud-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB:       ${POSTGRES_DB:-server_db}
+      POSTGRES_USER:     ${POSTGRES_USER:-molano}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-0228}
+    volumes:
+      - /opt/mi-salud-storage/db-data:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5432:5432"
+    networks:
+      - mi-salud-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-molano} -d ${POSTGRES_DB:-server_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mi-salud-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_HOST:     postgres
+      DB_PORT:     5432
+      DB_NAME:     ${POSTGRES_DB:-server_db}
+      DB_USER:     ${POSTGRES_USER:-molano}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-0228}
+      DDL_AUTO: ${DDL_AUTO:-update}
+      JWT_SECRET:     ${JWT_SECRET}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}
+      MAIL_USERNAME: ${MAIL_USERNAME}
+      MAIL_PASSWORD: ${MAIL_PASSWORD}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      SHOW_SQL: ${SHOW_SQL:-false}
+      STORAGE_BASE_PATH: /app
+    volumes:
+      - /opt/mi-salud-storage/documents:/app/documents
+      - /opt/mi-salud-storage/profile-pictures:/app/profile-pictures
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    networks:
+      - mi-salud-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mi-salud-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - mi-salud-network
+
+networks:
+  mi-salud-network:
+    driver: bridge
+    name: mi-salud-network
