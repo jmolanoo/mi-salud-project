@@ -69,9 +69,14 @@ export default function AttendingAppointment() {
         title={t('medical.attending.title')}
         action={
           <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => navigate('/medical/day-appointments')}>
+            <Button variant="secondary" onClick={() => navigate(-1)}>
               {t('common.back')}
             </Button>
+            {p.id && (
+              <Button variant="outline" onClick={() => navigate(`/medical/patient/${p.id}`)}>
+                {t('medical.attending.viewPatient')}
+              </Button>
+            )}
             <Button variant="danger" onClick={() => setFinishModal(true)}>
               {t('medical.attending.finishAppointment')}
             </Button>

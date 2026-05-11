@@ -246,6 +246,7 @@ export default {
         file: 'Arquivo',
         confirmUpload: 'Confirmar envio',
         areYouSureUpload: 'Deseja enviar este documento?',
+        viewPatient: 'Ver informações do paciente',
       },
       patientInfo: {
         title: 'Informações do paciente',

@@ -246,6 +246,7 @@ export default {
         file: 'File',
         confirmUpload: 'Confirm upload',
         areYouSureUpload: 'Do you want to upload this document?',
+        viewPatient: 'View patient information',
       },
       patientInfo: {
         title: 'Patient information',

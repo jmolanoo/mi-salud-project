@@ -4,6 +4,7 @@ import mi_salud.backend.dto.AppointmentDTO;
 import mi_salud.backend.dto.DocumentDTO;
 import mi_salud.backend.dto.OrderDTO;
 import mi_salud.backend.dto.UserDTO;
+import mi_salud.backend.models.AppointmentModel;
 import mi_salud.backend.models.Constants;
 import mi_salud.backend.models.UserModel;
 import mi_salud.backend.services.*;
@@ -33,7 +34,23 @@ public class MedicalStaffController {
 
     @GetMapping("/appointment/{id}")
     public ResponseEntity<?> getAppointment(@PathVariable Long id) {
-        return ResponseEntity.ok(AppointmentDTO.from(appointmentService.getAppointmentById(id)));
+        AppointmentModel appt = appointmentService.getAppointmentById(id);
+        Map<String, Object> result = new java.util.HashMap<>();
+        result.put("id", appt.getId());
+        result.put("date", appt.getDate());
+        result.put("time", appt.getTime());
+        result.put("place", appt.getPlace() != null ? appt.getPlace().name() : null);
+        result.put("status", appt.getStatus() != null ? appt.getStatus().name() : null);
+        if (appt.getDoctor() != null) {
+            result.put("doctorFullName", appt.getDoctor().getFirstName() + " " + appt.getDoctor().getLastName());
+            result.put("doctorSpecialty", appt.getDoctor().getMedicalSpecialty() != null
+                    ? appt.getDoctor().getMedicalSpecialty().name() : null);
+        }
+        if (appt.getPatient() != null) {
+            result.put("patientFullName", appt.getPatient().getFirstName() + " " + appt.getPatient().getLastName());
+            result.put("patient", UserDTO.from(appt.getPatient()));
+        }
+        return ResponseEntity.ok(result);
     }
 
     @PostMapping("/create-order")

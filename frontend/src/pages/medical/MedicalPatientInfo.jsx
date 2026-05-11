@@ -37,7 +37,7 @@ export default function MedicalPatientInfo() {
     <div className="animate-slide-up space-y-6">
       <PageHeader
         title={t('medical.patientInfo.title')}
-        action={<Button variant="secondary" onClick={() => navigate('/medical/patients')}>{t('common.back')}</Button>}
+        action={<Button variant="secondary" onClick={() => navigate(-1)}>{t('common.back')}</Button>}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

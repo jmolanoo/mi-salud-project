@@ -72,7 +72,7 @@ export default function SupportPatientInfo() {
       <PageHeader
         title={t('user.profile.title')}
         action={
-          <Button variant="secondary" onClick={() => navigate('/support/patients')}>
+          <Button variant="secondary" onClick={() => navigate(-1)}>
             {t('common.back')}
           </Button>
         }

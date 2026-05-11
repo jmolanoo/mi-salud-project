@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRef } from 'react'
+import { useAuthStore } from '../stores/authStore'
 import toast from 'react-hot-toast'
 import { commonService } from '../api/services'
 import { Card, DetailRow, PageHeader, Spinner } from '../components/ui'
@@ -30,7 +31,8 @@ export default function UserProfilePage() {
     </div>
   )
 
-  const roleKey = user?.roles?.[0] || 'ROLE_PATIENT'
+  const { role: authRole } = useAuthStore()
+  const roleKey = authRole || 'ROLE_PATIENT'
   const docTypeKey = user?.documentType || 'cc'
   const genderKey = user?.gender || 'Male'
 
