@@ -23,7 +23,6 @@ export default function LoginPage() {
         ROLE_PATIENT: '/patient/dashboard',
         ROLE_MEDICAL_STAFF: '/medical/dashboard',
         ROLE_SUPPORT_STAFF: '/support/dashboard',
-        ROLE_ADMIN: '/admin/dashboard',
       }
       navigate(map[data.role] || '/')
     },

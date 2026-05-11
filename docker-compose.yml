@@ -5,9 +5,9 @@ services:
     container_name: mi-salud-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB:       ${POSTGRES_DB:-server_db}
-      POSTGRES_USER:     ${POSTGRES_USER:-molano}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-0228}
+      POSTGRES_DB:       ${POSTGRES_DB}
+      POSTGRES_USER:     ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - /opt/mi-salud-storage/db-data:/var/lib/postgresql/data
     ports:
@@ -15,7 +15,7 @@ services:
     networks:
       - mi-salud-network
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-molano} -d ${POSTGRES_DB:-server_db}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -33,9 +33,9 @@ services:
     environment:
       DB_HOST:     postgres
       DB_PORT:     5432
-      DB_NAME:     ${POSTGRES_DB:-server_db}
-      DB_USER:     ${POSTGRES_USER:-molano}
-      DB_PASSWORD: ${POSTGRES_PASSWORD:-0228}
+      DB_NAME:     ${POSTGRES_DB}
+      DB_USER:     ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
       DDL_AUTO: ${DDL_AUTO:-update}
       JWT_SECRET:     ${JWT_SECRET}
       JWT_EXPIRATION: ${JWT_EXPIRATION:-86400000}

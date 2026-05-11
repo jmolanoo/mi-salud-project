@@ -72,12 +72,6 @@ function navByRole(t) {
       { to: '/support/patients', icon: icons.users, label: t('nav.allPatients') },
       { to: '/support/authorizations', icon: icons.shield, label: t('nav.ordersToAuthorize') },
     ],
-    ROLE_ADMIN: [
-      { to: '/admin/dashboard', icon: icons.home, label: t('nav.home') },
-      { to: '/admin/support-staff', icon: icons.users, label: t('nav.supportStaff') },
-      { to: '/admin/medical-staff', icon: icons.clipboard, label: t('nav.medicalStaff') },
-      { to: '/admin/register-staff', icon: icons.userPlus, label: t('nav.registerStaff') },
-    ],
   }
 }
 

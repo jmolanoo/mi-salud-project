@@ -74,11 +74,3 @@ export const supportService = {
   getAuthorizations: () => api.get('/support-staff/authorizations'),
   authorizeOrder: (data) => api.post('/support-staff/authorize-order', data),
 }
-
-export const adminService = {
-  getSupportStaff: () => api.get('/admin/support-staff'),
-  getMedicalStaff: () => api.get('/admin/medical-staff'),
-  registerStaff: (data) => api.post('/admin/register-staff', data),
-  searchUser: (documentNumber) => api.get('/admin/assign-role', { params: { documentNumber } }),
-  assignRole: (data) => api.post('/admin/assign-role', data),
-}

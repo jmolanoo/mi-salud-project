@@ -29,11 +29,6 @@ import SupportPatients from '../pages/support/SupportPatients'
 import SupportPatientInfo from '../pages/support/SupportPatientInfo'
 import SupportAuthorizations from '../pages/support/SupportAuthorizations'
 
-import AdminDashboard from '../pages/admin/AdminDashboard'
-import AdminSupportStaff from '../pages/admin/AdminSupportStaff'
-import AdminMedicalStaff from '../pages/admin/AdminMedicalStaff'
-import AdminRegisterStaff from '../pages/admin/AdminRegisterStaff'
-
 function ProtectedRoute({ allowedRoles }) {
   const { token, role } = useAuthStore()
   if (!token) return <Navigate to="/login" replace />
@@ -53,7 +48,6 @@ function RoleRedirect() {
     ROLE_PATIENT: '/patient/dashboard',
     ROLE_MEDICAL_STAFF: '/medical/dashboard',
     ROLE_SUPPORT_STAFF: '/support/dashboard',
-    ROLE_ADMIN: '/admin/dashboard',
   }
   return <Navigate to={map[role] || '/login'} replace />
 }
@@ -112,16 +106,6 @@ export const router = createBrowserRouter([
               { path: '/support/patients', element: <SupportPatients /> },
               { path: '/support/patient/:id', element: <SupportPatientInfo /> },
               { path: '/support/authorizations', element: <SupportAuthorizations /> },
-            ],
-          },
-
-          {
-            element: <ProtectedRoute allowedRoles={['ROLE_ADMIN']} />,
-            children: [
-              { path: '/admin/dashboard', element: <AdminDashboard /> },
-              { path: '/admin/support-staff', element: <AdminSupportStaff /> },
-              { path: '/admin/medical-staff', element: <AdminMedicalStaff /> },
-              { path: '/admin/register-staff', element: <AdminRegisterStaff /> },
             ],
           },
         ],

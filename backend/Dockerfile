@@ -11,14 +11,15 @@ RUN mvn clean package -DskipTests -B --no-transfer-progress
 
 FROM eclipse-temurin:21-jre-alpine
 
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN addgroup -g 1000 -S appgroup && \
+    adduser -S -u 1000 -G appgroup appuser
 
 WORKDIR /app
 
 COPY --from=builder /build/target/*.jar app.jar
 
-RUN mkdir -p /app/documents /app/profile-pictures \
-    && chown -R appuser:appgroup /app
+RUN mkdir -p /app/documents /app/profile-pictures && \
+    chown -R appuser:appgroup /app
 
 USER appuser
 

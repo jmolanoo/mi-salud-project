@@ -38,10 +38,12 @@ public class SecurityConfig {
                 .requestMatchers("/auth/**").permitAll()
                 .requestMatchers("/profile-pictures/**").permitAll()
                 .requestMatchers("/common/download/**").permitAll()
+                .requestMatchers("/common/upload-profile-picture").permitAll()
+                .requestMatchers("/common/upload-document").hasAnyAuthority("ROLE_PATIENT", "ROLE_MEDICAL_STAFF")
+                .requestMatchers("/common/upload-document-appointment").hasAuthority("ROLE_MEDICAL_STAFF")
                 .requestMatchers("/patient/**").hasAuthority("ROLE_PATIENT")
                 .requestMatchers("/support-staff/**").hasAuthority("ROLE_SUPPORT_STAFF")
                 .requestMatchers("/medical-staff/**").hasAuthority("ROLE_MEDICAL_STAFF")
-                .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
