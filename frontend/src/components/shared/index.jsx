@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { format } from 'date-fns'
 import { es, enUS, ptBR } from 'date-fns/locale'
@@ -191,5 +192,84 @@ export function ServiceCard({ icon, title, onClick }) {
         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
       </svg>
     </button>
+  )
+}
+
+export function SectionCarousel({ items, renderItem, perPage = 2, gridCols = 2, emptyState }) {
+  const [page, setPage] = useState(0)
+
+  if (!items || items.length === 0) return emptyState || null
+
+  const totalPages = Math.ceil(items.length / perPage)
+  const visible    = items.slice(page * perPage, (page + 1) * perPage)
+
+  const colClass = {
+    1: 'grid-cols-1',
+    2: 'grid-cols-1 sm:grid-cols-2',
+    3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+  }[gridCols] || 'grid-cols-1 sm:grid-cols-2'
+
+  return (
+    <div className="space-y-3">
+      <div className={`grid ${colClass} gap-3`}>
+        {visible.map((item, i) => renderItem(item, page * perPage + i))}
+      </div>
+
+      {totalPages > 1 && (
+        <div className="flex items-center justify-between pt-1">
+          <button
+            onClick={() => setPage(p => Math.max(0, p - 1))}
+            disabled={page === 0}
+            className={clsx(
+              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all duration-150',
+              'border-surface-200 text-dark-800/60 hover:bg-surface-100 hover:text-dark-800',
+              'disabled:opacity-30 disabled:cursor-not-allowed'
+            )}
+          >
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Anterior
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            {Array.from({ length: totalPages }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => setPage(i)}
+                className={clsx(
+                  'rounded-full transition-all duration-200',
+                  i === page
+                    ? 'w-5 h-2 bg-primary-500'
+                    : 'w-2 h-2 bg-surface-300 hover:bg-primary-300'
+                )}
+                aria-label={`Página ${i + 1}`}
+              />
+            ))}
+          </div>
+
+          <button
+            onClick={() => setPage(p => Math.min(totalPages - 1, p + 1))}
+            disabled={page + 1 >= totalPages}
+            className={clsx(
+              'flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-all duration-150',
+              'border-surface-200 text-dark-800/60 hover:bg-surface-100 hover:text-dark-800',
+              'disabled:opacity-30 disabled:cursor-not-allowed'
+            )}
+          >
+            Siguiente
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      )}
+
+      {totalPages > 1 && (
+        <p className="text-center text-xs text-dark-800/35 font-medium">
+          {page + 1} / {totalPages} &nbsp;·&nbsp; {items.length} registros
+        </p>
+      )}
+    </div>
   )
 }

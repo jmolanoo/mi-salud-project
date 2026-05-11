@@ -8,6 +8,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.List;
 import java.util.Optional;
 import mi_salud.backend.models.Constants;
 import mi_salud.backend.models.DocumentModel;
@@ -19,8 +20,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -100,5 +101,16 @@ public class DocumentService {
         }
         Constants.DocumentType type = Constants.DocumentType.valueOf(documentType);
         return documentRepository.findByPatientAndType(user, type, PageRequest.of(page, size));
+    }
+
+    public List<DocumentModel> getAllDocumentsForUser(UserModel user) {
+        return documentRepository.findByPatient(
+            user, Sort.by(Sort.Direction.DESC, "uploadDate"));
+    }
+
+    public List<DocumentModel> getAllDocumentsForUserByType(UserModel user, String documentType) {
+        Constants.DocumentType type = Constants.DocumentType.valueOf(documentType);
+        return documentRepository.findByPatientAndType(
+            user, type, Sort.by(Sort.Direction.DESC, "uploadDate"));
     }
 }

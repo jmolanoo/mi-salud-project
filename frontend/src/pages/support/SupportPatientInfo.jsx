@@ -9,7 +9,7 @@ import {
   PageHeader, Button, Input, Select, Card, DetailRow,
   Modal, EmptyState, Spinner
 } from '../../components/ui'
-import { AppointmentCard, OrderCard, DocumentCard } from '../../components/shared'
+import { AppointmentCard, OrderCard, DocumentCard, SectionCarousel } from '../../components/shared'
 
 export default function SupportPatientInfo() {
   const { t } = useTranslation()
@@ -17,11 +17,11 @@ export default function SupportPatientInfo() {
   const navigate = useNavigate()
   const qc = useQueryClient()
 
-  const [authModal, setAuthModal] = useState(null)
-  const [editModal, setEditModal] = useState(false)
-  const [docModal, setDocModal] = useState(false)
-  const [docFile, setDocFile] = useState(null)
-  const [docType, setDocType] = useState('')
+  const [authModal, setAuthModal]   = useState(null)
+  const [editModal, setEditModal]   = useState(false)
+  const [docModal, setDocModal]     = useState(false)
+  const [docFile, setDocFile]       = useState(null)
+  const [docType, setDocType]       = useState('')
 
   const { register, handleSubmit } = useForm()
 
@@ -93,11 +93,11 @@ export default function SupportPatientInfo() {
               <p className="text-xs text-dark-800/50 font-mono">{patient?.documentNumber}</p>
             </div>
             <div className="w-full space-y-0.5 text-left">
-              <DetailRow label={t('user.profile.gender')} value={patient?.gender ? t(`user.genders.${patient.gender}`) : '—'} />
-              <DetailRow label={t('user.profile.phone')} value={patient?.phoneNumber} />
-              <DetailRow label={t('user.profile.email')} value={patient?.email} />
+              <DetailRow label={t('user.profile.gender')}  value={patient?.gender ? t(`user.genders.${patient.gender}`) : '—'} />
+              <DetailRow label={t('user.profile.phone')}   value={patient?.phoneNumber} />
+              <DetailRow label={t('user.profile.email')}   value={patient?.email} />
               <DetailRow label={t('user.profile.address')} value={patient?.address} />
-              <DetailRow label={t('user.profile.city')} value={patient?.city} />
+              <DetailRow label={t('user.profile.city')}    value={patient?.city} />
             </div>
             <div className="flex flex-col gap-2 w-full">
               <Button variant="outline" className="w-full" onClick={() => setEditModal(true)}>
@@ -110,10 +110,16 @@ export default function SupportPatientInfo() {
           </Card>
         </div>
 
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-8">
+
           {pendingOrders?.length > 0 && (
             <section>
-              <h3 className="font-semibold text-dark-800 mb-3">{t('support.patientInfo.ordersToAuth')}</h3>
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-semibold text-dark-800">{t('support.patientInfo.ordersToAuth')}</h3>
+                <span className="px-2.5 py-0.5 bg-amber-100 text-amber-700 text-xs font-semibold rounded-full">
+                  {pendingOrders.length} pendientes
+                </span>
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {pendingOrders.map((o) => (
                   <OrderCard
@@ -131,31 +137,53 @@ export default function SupportPatientInfo() {
           )}
 
           <section>
-            <h3 className="font-semibold text-dark-800 mb-3">{t('medical.patientInfo.lastAppointments')}</h3>
-            {appointments?.length ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {appointments.slice(0, 4).map((a) => <AppointmentCard key={a.id} appointment={a} compact />)}
-              </div>
-            ) : <EmptyState icon="📅" title={t('medical.patientInfo.noAppointments')} />}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-dark-800">{t('medical.patientInfo.lastAppointments')}</h3>
+              {appointments?.length > 0 && (
+                <span className="text-xs text-dark-800/40 font-medium">{appointments.length} citas</span>
+              )}
+            </div>
+            <SectionCarousel
+              items={appointments || []}
+              perPage={2}
+              gridCols={2}
+              renderItem={(a) => <AppointmentCard key={a.id} appointment={a} compact />}
+              emptyState={<EmptyState icon="📅" title={t('medical.patientInfo.noAppointments')} />}
+            />
           </section>
 
           <section>
-            <h3 className="font-semibold text-dark-800 mb-3">{t('medical.patientInfo.lastOrders')}</h3>
-            {orders?.length ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {orders.slice(0, 4).map((o) => <OrderCard key={o.id} order={o} />)}
-              </div>
-            ) : <EmptyState icon="📋" title={t('medical.patientInfo.noOrders')} />}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-dark-800">{t('medical.patientInfo.lastOrders')}</h3>
+              {orders?.length > 0 && (
+                <span className="text-xs text-dark-800/40 font-medium">{orders.length} órdenes</span>
+              )}
+            </div>
+            <SectionCarousel
+              items={orders || []}
+              perPage={2}
+              gridCols={2}
+              renderItem={(o) => <OrderCard key={o.id} order={o} />}
+              emptyState={<EmptyState icon="📋" title={t('medical.patientInfo.noOrders')} />}
+            />
           </section>
 
           <section>
-            <h3 className="font-semibold text-dark-800 mb-3">{t('medical.patientInfo.lastResults')}</h3>
-            {documents?.length ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {documents.map((d) => <DocumentCard key={d.id} document={d} />)}
-              </div>
-            ) : <EmptyState icon="📄" title={t('medical.patientInfo.noDocuments')} />}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-dark-800">{t('medical.patientInfo.lastResults')}</h3>
+              {documents?.length > 0 && (
+                <span className="text-xs text-dark-800/40 font-medium">{documents.length} documentos</span>
+              )}
+            </div>
+            <SectionCarousel
+              items={documents || []}
+              perPage={3}
+              gridCols={3}
+              renderItem={(d) => <DocumentCard key={d.id} document={d} />}
+              emptyState={<EmptyState icon="📄" title={t('medical.patientInfo.noDocuments')} />}
+            />
           </section>
+
         </div>
       </div>
 
@@ -197,11 +225,11 @@ export default function SupportPatientInfo() {
         }
       >
         <form className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <Input label={t('user.profile.email')} type="email" defaultValue={patient?.email} {...register('email')} />
-          <Input label={t('user.profile.phone')} defaultValue={patient?.phoneNumber} {...register('phoneNumber')} />
-          <Input label={t('user.profile.address')} defaultValue={patient?.address} {...register('address')} className="sm:col-span-2" />
-          <Input label={t('user.profile.department')} defaultValue={patient?.department} {...register('department')} />
-          <Input label={t('user.profile.city')} defaultValue={patient?.city} {...register('city')} />
+          <Input label={t('user.profile.email')}      type="email" defaultValue={patient?.email}       {...register('email')} />
+          <Input label={t('user.profile.phone')}                   defaultValue={patient?.phoneNumber}  {...register('phoneNumber')} />
+          <Input label={t('user.profile.address')}                 defaultValue={patient?.address}      {...register('address')} className="sm:col-span-2" />
+          <Input label={t('user.profile.department')}              defaultValue={patient?.department}   {...register('department')} />
+          <Input label={t('user.profile.city')}                    defaultValue={patient?.city}         {...register('city')} />
         </form>
       </Modal>
 
@@ -227,9 +255,16 @@ export default function SupportPatientInfo() {
           </Select>
           <div>
             <label className="label">{t('medical.attending.file')}</label>
-            <input type="file" accept="application/pdf,image/*" className="input-field" onChange={(e) => setDocFile(e.target.files[0])} />
+            <input
+              type="file"
+              accept="application/pdf,image/*"
+              className="input-field"
+              onChange={(e) => setDocFile(e.target.files[0])}
+            />
           </div>
-          {docFile && <p className="text-xs text-primary-600 bg-primary-50 rounded-lg px-3 py-2">{docFile.name}</p>}
+          {docFile && (
+            <p className="text-xs text-primary-600 bg-primary-50 rounded-lg px-3 py-2">{docFile.name}</p>
+          )}
         </div>
       </Modal>
     </div>

@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import toast from 'react-hot-toast'
 import { medicalService, commonService } from '../../api/services'
 import { PageHeader, Button, Select, Card, DetailRow, Modal, EmptyState, Spinner } from '../../components/ui'
-import { AppointmentCard, OrderCard, DocumentCard } from '../../components/shared'
+import { AppointmentCard, OrderCard, DocumentCard, SectionCarousel } from '../../components/shared'
 
 export default function MedicalPatientInfo() {
   const { t } = useTranslation()
@@ -25,11 +25,15 @@ export default function MedicalPatientInfo() {
     onSuccess: () => {
       toast.success(t('common.confirm'))
       setDocModal(false)
+      setDocFile(null)
+      setDocType('')
     },
     onError: () => toast.error(t('common.error')),
   })
 
-  if (isLoading) return <div className="flex items-center justify-center h-64"><Spinner size="lg" /></div>
+  if (isLoading) return (
+    <div className="flex items-center justify-center h-64"><Spinner size="lg" /></div>
+  )
 
   const { patient, appointments, orders, documents } = data || {}
 
@@ -41,7 +45,7 @@ export default function MedicalPatientInfo() {
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="flex flex-col items-center text-center gap-3">
+        <Card className="flex flex-col items-center text-center gap-3 h-fit">
           <div className="w-24 h-24 rounded-2xl bg-primary-100 overflow-hidden flex items-center justify-center">
             {patient?.profilePicturePath ? (
               <img src={patient.profilePicturePath} alt="" className="w-full h-full object-cover" />
@@ -62,33 +66,56 @@ export default function MedicalPatientInfo() {
           </Button>
         </Card>
 
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-2 space-y-8">
+
           <section>
-            <h3 className="font-semibold text-dark-800 mb-3">{t('medical.patientInfo.lastAppointments')}</h3>
-            {appointments?.length ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {appointments.slice(0,4).map((a) => <AppointmentCard key={a.id} appointment={a} compact />)}
-              </div>
-            ) : <EmptyState icon="📅" title={t('medical.patientInfo.noAppointments')} />}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-dark-800">{t('medical.patientInfo.lastAppointments')}</h3>
+              {appointments?.length > 0 && (
+                <span className="text-xs text-dark-800/40 font-medium">{appointments.length} citas</span>
+              )}
+            </div>
+            <SectionCarousel
+              items={appointments || []}
+              perPage={2}
+              gridCols={2}
+              renderItem={(a) => <AppointmentCard key={a.id} appointment={a} compact />}
+              emptyState={<EmptyState icon="📅" title={t('medical.patientInfo.noAppointments')} />}
+            />
           </section>
 
           <section>
-            <h3 className="font-semibold text-dark-800 mb-3">{t('medical.patientInfo.lastOrders')}</h3>
-            {orders?.length ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {orders.slice(0,4).map((o) => <OrderCard key={o.id} order={o} />)}
-              </div>
-            ) : <EmptyState icon="📋" title={t('medical.patientInfo.noOrders')} />}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-dark-800">{t('medical.patientInfo.lastOrders')}</h3>
+              {orders?.length > 0 && (
+                <span className="text-xs text-dark-800/40 font-medium">{orders.length} órdenes</span>
+              )}
+            </div>
+            <SectionCarousel
+              items={orders || []}
+              perPage={2}
+              gridCols={2}
+              renderItem={(o) => <OrderCard key={o.id} order={o} />}
+              emptyState={<EmptyState icon="📋" title={t('medical.patientInfo.noOrders')} />}
+            />
           </section>
 
           <section>
-            <h3 className="font-semibold text-dark-800 mb-3">{t('medical.patientInfo.lastResults')}</h3>
-            {documents?.length ? (
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {documents.map((d) => <DocumentCard key={d.id} document={d} />)}
-              </div>
-            ) : <EmptyState icon="📄" title={t('medical.patientInfo.noDocuments')} />}
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="font-semibold text-dark-800">{t('medical.patientInfo.lastResults')}</h3>
+              {documents?.length > 0 && (
+                <span className="text-xs text-dark-800/40 font-medium">{documents.length} documentos</span>
+              )}
+            </div>
+            <SectionCarousel
+              items={documents || []}
+              perPage={3}
+              gridCols={3}
+              renderItem={(d) => <DocumentCard key={d.id} document={d} />}
+              emptyState={<EmptyState icon="📄" title={t('medical.patientInfo.noDocuments')} />}
+            />
           </section>
+
         </div>
       </div>
 
@@ -114,8 +141,16 @@ export default function MedicalPatientInfo() {
           </Select>
           <div>
             <label className="label">{t('medical.attending.file')}</label>
-            <input type="file" accept="application/pdf,image/*" className="input-field" onChange={(e) => setDocFile(e.target.files[0])} />
+            <input
+              type="file"
+              accept="application/pdf,image/*"
+              className="input-field"
+              onChange={(e) => setDocFile(e.target.files[0])}
+            />
           </div>
+          {docFile && (
+            <p className="text-xs text-primary-600 bg-primary-50 rounded-lg px-3 py-2">{docFile.name}</p>
+          )}
         </div>
       </Modal>
     </div>

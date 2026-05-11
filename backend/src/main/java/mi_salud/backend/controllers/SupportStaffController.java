@@ -36,7 +36,6 @@ public class SupportStaffController {
     @GetMapping("/patient/{patientId}")
     public ResponseEntity<?> patientInformation(@PathVariable Long patientId) {
         UserModel patient = userService.getUserById(patientId);
-        var docs = documentService.getDocumentsForCurrentUser(0, 3, patient);
         return ResponseEntity.ok(Map.of(
             "patient",       UserDTO.from(patient),
             "pendingOrders", orderService.getPendingOrdersByPatientId(patientId)
@@ -45,7 +44,8 @@ public class SupportStaffController {
                                 .stream().map(AppointmentDTO::from).collect(Collectors.toList()),
             "orders",        orderService.getCompletedOrders(patient)
                                 .stream().map(OrderDTO::from).collect(Collectors.toList()),
-            "documents",     docs.getContent().stream().map(DocumentDTO::from).collect(Collectors.toList())
+            "documents",     documentService.getAllDocumentsForUser(patient)
+                                .stream().map(DocumentDTO::from).collect(Collectors.toList())
         ));
     }
 
