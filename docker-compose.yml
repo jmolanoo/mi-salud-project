@@ -4,12 +4,14 @@ services:
     image: postgres:16-alpine
     container_name: mi-salud-postgres
     restart: unless-stopped
+    command: postgres -c hba_file=/etc/postgresql/pg_hba.conf
     environment:
       POSTGRES_DB:       ${POSTGRES_DB}
       POSTGRES_USER:     ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
       - /opt/mi-salud-storage/db-data:/var/lib/postgresql/data
+      - /opt/mi-salud-storage/postgres-config/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
     ports:
       - "127.0.0.1:5432:5432"
     networks:

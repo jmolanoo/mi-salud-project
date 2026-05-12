@@ -104,6 +104,18 @@ Al finalizar, la estructura debe quedar así:
 
 ---
 
+## Crear carpeta para PostgreSQL
+
+La carpeta `db-data` no se incluye en el repositorio porque almacenará los datos persistentes de PostgreSQL.
+
+Crear la carpeta ejecutando:
+
+```bash
+sudo mkdir -p /opt/mi-salud-storage/db-data
+```
+
+---
+
 # 4. Asignar permisos al almacenamiento
 
 Ejecutar:
