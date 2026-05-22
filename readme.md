@@ -93,7 +93,7 @@ Esta carpeta debe moverse a `/opt` para que los contenedores funcionen correctam
 Desde la raíz del proyecto ejecutar:
 
 ```bash
-sudo mv mi-salud-storage /opt/
+sudo rsync -av mi-salud-storage/ /opt/mi-salud-storage/
 ```
 
 Al finalizar, la estructura debe quedar así:
