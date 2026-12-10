@@ -41,7 +41,7 @@ El proyecto está compuesto por los siguientes servicios:
 # 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/JairoMolano/mi-salud-project
+git clone https://github.com/jmolanoo/mi-salud-project
 ```
 
 Entrar al directorio del proyecto:
